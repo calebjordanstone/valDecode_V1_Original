@@ -28,9 +28,9 @@ library(paletteer)
 source(file.path("my_theme.R"))
 
 # set data paths
-# path_exp <- ""
-# path_out <- ""
-# path_data <- ""
+path_exp <- "C:/Users/cstone/OneDrive - UNSW/Documents/Projects/my_experiments/val_decode/"
+path_out <- paste0(path_exp, 'output_allTrials_8xcv/')
+path_data <- paste0(path_exp, 'data/')
 
 ## Run analysis ----------------------------------------------------------------
 # Load data 
@@ -39,6 +39,7 @@ source(file.path("my_theme.R"))
 # here to get data from a different phase
 #files_dfun <- list.files(path_out, pattern = 'dfun_cue_rc_sub', recursive=T) 
 files_dfun <- list.files(path_out, pattern = 'dfun_cue_rc_sub-(..)\\.csv', recursive=T) 
+files_dfun <- list.files(path_out, pattern = 'dfun_cue_rc_sub-(..)_with_ex_trial_counts_dropped_from_start.csv', recursive=T) 
 data_dfun <- rbindlist(lapply(file.path(path_out, files_dfun), fread))
 
 # define full model RDMs
@@ -92,14 +93,15 @@ cols <- list(x_samp)
 # ## Create a loop where I shuffle the vector, and then add it to the list of shuffled vectors only if it doesn't match any of the previous. Do this until 10000 vectors.
 n_iter <- 10000 
 n <- 1
+hits <- 0
 while (n < n_iter) {
   x_samp <- sample(x)
   comp_vect <- vector(mode='logical', length=n_iter)
   for (col in seq(1, length(cols))) {
-    comp_vect[col] <- identical(cols[col], x_samp)
+    comp_vect[col] <- identical(cols[[col]], x_samp)
   }
   if (any(comp_vect)) {
-      next
+      hits <- hits + 1
   } else {
     cols <- append(cols, list(x_samp))
     n <- n + 1
@@ -274,7 +276,7 @@ for (sub in unique(data_dfun[, subID])) {
   # close the progress bar
   close(pb) 
   # save
-  write_csv(rslts_all, paste0(path_out, 'rslts_cue_rc_random_vectors_10000_', sub, '_tvals.csv'))
+  write_csv(rslts_all, paste0(path_out, 'rslts_cue_rc_random_vectors_10000_', sub, '_tvals_with_ex_trial_counts_dropped_from_start.csv'))
 }
 
 ## Run cluster-based permutation test ------------------------------------------
@@ -282,8 +284,9 @@ exclude <- c('sub-12')
 critical_t <- 2.023 # 38 degrees of freedom
 
 ## load data 
-rslts_cue_rc_by_val_int <- fread(paste0(path_out, 'rslts_cue_rc_by_val_int.csv')) # load interaction results from eeg_rsa_run.R script
-files_dfun <- list.files(path_out, pattern = 'rslts_cue_rc_random_vectors_10000_sub') # load results of random vectors for each subject from the section above in this script
+rslts_cue_rc_by_val_int <- fread(paste0(path_out, 'rsa_results_files_droppedTrials/rslts_cue_rc_by_val_int_tvals_with_ex_trial_counts_dropped_from_start.csv')) # load interaction results from eeg_rsa_run.R script
+#files_dfun <- list.files(path_out, pattern = 'rslts_cue_rc_random_vectors_10000_sub') # load results of random vectors for each subject from the section above in this script
+files_dfun <- list.files(path_out, pattern = 'rslts_cue_rc_random_vectors_10000_sub-(..)_tvals_with_ex_trial_counts_dropped_from_start.csv', recursive=T) 
 rslts_cue_rc_random_vectors <- rbindlist(lapply(file.path(path_out, files_dfun), fread))
 
 # write function to extract t values
@@ -359,6 +362,11 @@ permutation_distribution_abs <- permutation_distribution_abs[order(-max_cluster_
 (sum(permutation_distribution_abs$max_cluster_val > 115.97604)/10000) # resp_by_val interaction
 (sum(permutation_distribution_abs$max_cluster_val > 160.95055)/10000) # stim_by_val interaction
 
+# reward phase, t-values, with ex-trail counts (dropped from start)
+(sum(permutation_distribution_abs$max_cluster_val > 40.66035)/10000) # rule_by_val interaction
+(sum(permutation_distribution_abs$max_cluster_val > 21.56205)/10000) # resp_by_val interaction
+(sum(permutation_distribution_abs$max_cluster_val > 175.34768)/10000) # stim_by_val interaction
+
 # extinction phase - beta values
 # (sum(permutation_distribution_abs$max_cluster_val > 40.49683)/10000) # rule_by_val interaction
 # (sum(permutation_distribution_abs$max_cluster_val > 37.78144)/10000) # resp_by_val interaction
@@ -395,8 +403,9 @@ rslts_cue_rc_by_val_int_se <- rslts_cue_rc_by_val_int[!(subID %in% exclude),
                                                       lapply(.SD, std_err), by=c('time'), 
                                                       .SDcols=rule_int:resp_by_val]
 # add significance line
-rslts_cue_rc_by_val_int_p[, ':=' (resp_by_val_cluster = ifelse(tpoint > 246, -0.4, NA),
-                                  stim_by_val_cluster = ifelse((tpoint > 188 & tpoint < 231), -0.5, NA))]
+rslts_cue_rc_by_val_int_p[, ':=' (#resp_by_val_cluster = ifelse(tpoint > 246, -0.4, NA),
+                                  stim_by_val_cluster = ifelse((tpoint > 183 & tpoint < 241), 
+                                                               -0.5, NA))]
 
 plot_cue_rc_by_val_int <- ggplot() + 
   
@@ -442,10 +451,10 @@ plot_cue_rc_by_val_int <- ggplot() +
   #             alpha=0.2,
   #             color=NA) +
   # add significance line
-  # geom_line(data=rslts_cue_rc_by_val_int_p,
-  #           aes(x=time, y=stim_by_val_cluster), color='#17becf',
-  #           linewidth=2,
-  #           linetype=1) +
+  geom_line(data=rslts_cue_rc_by_val_int_p,
+            aes(x=time, y=stim_by_val_cluster), color='#17becf',
+            linewidth=2,
+            linetype=1) +
   # geom_line(data=rslts_cue_rc_by_val_int_p,
   #           aes(x=time, y=resp_by_val_cluster), color='#e377c2',
   #           linewidth=2,
@@ -464,7 +473,7 @@ plot_cue_rc_by_val_int <- ggplot() +
                   aes(x, y), size=1, color='black') +
   my_theme() + theme(legend.position = 'top')
 
-svg(paste0(path_out, 'fig_cue_rc_permutations_tvals.svg'),
+svg(paste0(path_out, 'fig_cue_rc_permutations_tvals_with_ex_trial_counts.svg'),
     width=8, height=4)
 plot(plot_cue_rc_by_val_int)
 dev.off()

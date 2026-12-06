@@ -174,7 +174,6 @@ p_dat_diff_av <- p_dat_diff[, .(MeanERdiff = mean(ERdiff),
                             by=c('RewardPhase', 'ResponseRule')]
 
 
-
 ## Plot data ------------------------------------------------------------------- ### NEED TO REDO FIGURES WITH FAST RESPONSES EXCLUDED
 rt <- ggplot() + 
 

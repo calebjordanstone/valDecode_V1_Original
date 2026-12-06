@@ -27,7 +27,7 @@ source(file.path("my_theme.R"))
 # path_data <- ""
 
 # Load data
-files_dcd_by_val <- list.files(path_out, pattern = 'dcd_by_val_cue_rc_sub')
+files_dcd_by_val <- list.files(path_out, pattern = 'dcd_by_val_cue_rc_sub', recursive = T)
 data_dcd_by_val <- rbindlist(lapply(file.path(path_out, files_dcd_by_val), fread))
 
 ## Run analysis ----------------------------------------------------------------
