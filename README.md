@@ -3,7 +3,7 @@ Code to run and analyse the data for the project "The effect of learned value as
 Experimental data available at: https://doi.org/10.5281/zenodo.23969943
 
 # Overview
-Participants completed a bespoke task in which they responded to the location of a target stimulus according to a pre-cued response rule. Distractor stimuli signaled the magnitude of reward available for a correct response on each trial, but was otherwise task irrelevant. Behavioural and EEG data were collected. 
+Participants completed a bespoke task in which they responded to the location of a target stimulus according to a pre-cued response rule. Distractor stimuli signaled the magnitude of reward available for a correct response on each trial, but were otherwise task irrelevant. Behavioural and EEG data were collected. 
 
 This repository contains Python scripts to run the experiment using a PROPixx projector in both "RGB" and "QUAD4X" mode, and Python and R scripts to analyse the data. 
 
